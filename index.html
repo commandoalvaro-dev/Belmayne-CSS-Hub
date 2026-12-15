@@ -13934,7 +13934,8 @@ window.addEventListener('resize', renderConnectors);
         }
 
         function speakLetterName(letter, onEnd = null) {
-          const names = {a:'ay',b:'bee',c:'see',d:'dee',e:'ee',f:'eff',g:'jee',h:'aitch',i:'eye',j:'jay',k:'kay',l:'el',m:'em',n:'en',o:'oh',p:'pee',q:'cue',r:'ar',s:'ess',t:'tee',u:'you',v:'vee',w:'double you',x:'ex',y:'why',z:'zed'};
+          // Punctuated uppercase initials prompt English TTS to say the letter names, not interpret ay/en as words.
+          const names = {a:'A.',b:'bee',c:'see',d:'dee',e:'ee',f:'eff',g:'jee',h:'aitch',i:'eye',j:'jay',k:'kay',l:'el',m:'em',n:'N.',o:'oh',p:'pee',q:'cue',r:'ar',s:'ess',t:'tee',u:'you',v:'vee',w:'double you',x:'ex',y:'why',z:'zed'};
           speakText(names[String(letter).toLowerCase()] || letter, 0.94, onEnd);
         }
 
