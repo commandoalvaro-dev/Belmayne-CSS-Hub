@@ -7955,7 +7955,17 @@ button[id$="-btn-fullscreen"] { display: none !important; }
         }
       }
 
+      // Isolated uppercase initials are read as letter names by English speech engines.
+      // Keep British/Irish Z explicitly as "zed" even on a US-English fallback.
+      function letterName(letter) {
+        const key = String(letter).toUpperCase();
+        if (key === 'Z') return 'zed';
+        if (key === 'W') return 'double you';
+        return /^[A-Z]$/.test(key) ? key + '.' : String(letter);
+      }
+
       return {
+        letterName,
         tone(freq, type) {
           try {
             const AC = window.AudioContext || window.webkitAudioContext;
@@ -13934,9 +13944,7 @@ window.addEventListener('resize', renderConnectors);
         }
 
         function speakLetterName(letter, onEnd = null) {
-          // Punctuated uppercase initials prompt English TTS to say the letter names, not interpret ay/en as words.
-          const names = {a:'A.',b:'bee',c:'see',d:'dee',e:'ee',f:'eff',g:'jee',h:'aitch',i:'eye',j:'jay',k:'kay',l:'el',m:'em',n:'N.',o:'oh',p:'pee',q:'cue',r:'ar',s:'ess',t:'tee',u:'you',v:'vee',w:'double you',x:'ex',y:'why',z:'zed'};
-          speakText(names[String(letter).toLowerCase()] || letter, 0.94, onEnd);
+          speakText(HubAudio.letterName(letter), 0.94, onEnd);
         }
 
         window.cvcSpeakTargetWord = function () {
@@ -18402,8 +18410,7 @@ window.addEventListener('resize', renderConnectors);
   const words='cat dog pig hen fox sun bus cup hat bag bed pen van map box log mop pot net jet pin zip bin wig bug mug tub jam key car bee egg cow fish frog duck book ball cake boat bike moon star tree kite leaf pear apple chair train plane house shoe spoon clock horse bear'.split(' ');
   const state={word:'',typed:'',stencil:true,sound:true,solved:false,queue:[]};
   const el=id=>document.getElementById(id);
-  const names={a:'ay',b:'bee',c:'see',d:'dee',e:'ee',f:'eff',g:'jee',h:'aitch',i:'eye',j:'jay',k:'kay',l:'el',m:'em',n:'en',o:'oh',p:'pee',q:'cue',r:'ar',s:'ess',t:'tee',u:'you',v:'vee',w:'double you',x:'ex',y:'why',z:'zed'};
-  function speak(text){if(state.sound)window.HubAudio.speak(text,.94)}
+  function speak(text,onEnd){if(state.sound)window.HubAudio.speak(text,.94,onEnd)}
   function render(){
     const full=state.typed.length===state.word.length;
     el('pt-slots').innerHTML=Array.from(state.word,(letter,i)=>{
@@ -18438,8 +18445,12 @@ window.addEventListener('resize', renderConnectors);
     state.typed+=key;
     state.solved=state.typed===state.word;
     render();
-    if(state.solved)speak(state.word);
-    else speak(names[key]);
+    const word=state.word;
+    if(state.solved){
+      speak(window.HubAudio.letterName(key),()=>{
+        if(state.sound && state.solved && state.word===word && !el('pictureTypingApp').classList.contains('hidden'))speak(word);
+      });
+    }else speak(window.HubAudio.letterName(key));
   }
   window.ptStartNewWord=newWord;
   window.ptReadWord=()=>{if(state.word)speak(state.word)};
